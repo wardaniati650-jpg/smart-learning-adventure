@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kota Edukasi - Smart Learning Adventure</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Quicksand for a soft, kid-friendly look -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Quicksand', 'sans-serif'] },
+                    colors: {
+                        pastel: {
+                            pink: '#FFD1DC',
+                            blue: '#AEC6CF',
+                            green: '#77DD77',
+                            yellow: '#FDFD96',
+                            purple: '#C3B1E1',
+                            orange: '#FFB347'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #AEC6CF 0%, #FFD1DC 100%);
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        /* Glassmorphism Utilities */
+        .glass {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            border-radius: 24px;
+        }
+
+        /* Kid-friendly 3D Buttons */
+        .btn-kid {
+            background: linear-gradient(to bottom, #fff 0%, #f0f0f0 100%);
+            border: 4px solid #fff;
+            box-shadow: 0 6px 0 #ccc;
+            border-radius: 50px;
+            transition: all 0.1s ease;
+            cursor: pointer;
+            text-align: center;
+        }
+        .btn-kid:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 #ccc;
+        }
+        .btn-kid.primary { background: linear-gradient(to bottom, #77DD77 0%, #55C155 100%); color: white; box-shadow: 0 6px 0 #3E8E3E; border-color: #A8EAA8; }
+        .btn-kid.primary:active { box-shadow: 0 0 0 #3E8E3E; }
+        .btn-kid.danger { background: linear-gradient(to bottom, #FF6961 0%, #E6554D 100%); color: white; box-shadow: 0 6px 0 #B33D37; border-color: #FF9E99; }
+        .btn-kid.danger:active { box-shadow: 0 0 0 #B33D37; }
+
+        /* Isometric Map Styles */
+        .map-container {
+            perspective: 1500px;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .isometric-grid {
+            width: 800px;
+            height: 800px;
+            /* Update: Platform kotak-kotak (grid) neon simpel */
+            background: 
+                linear-gradient(rgba(100, 200, 255, 0.3) 2px, transparent 2px),
+                linear-gradient(90deg, rgba(100, 200, 255, 0.3) 2px, transparent 2px),
+                rgba(26, 11, 46, 0.6); /* Dasar semi-transparan */
+            background-size: 100px 100px, 100px 100px, 100% 100%;
+            border-radius: 40px;
+            transform: rotateX(60deg) rotateZ(-45deg);
+            transform-style: preserve-3d;
+            position: relative;
+            border: 2px solid rgba(100, 200, 255, 0.4);
+            box-shadow: 
+                0 0 30px rgba(0, 255, 255, 0.2), 
+                inset 0 0 30px rgba(0, 255, 255, 0.2);
+        }
+        
+        .building-wrapper {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+        .building-wrapper:hover {
+            transform: translateZ(20px) scale(1.1);
+        }
+        /* Counter-rotate building content to face the camera */
+        .building-content {
+            transform: rotateZ(45deg) rotateX(-60deg);
+            transform-origin: bottom center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            height: 160px;
+            width: 100%;
+            text-align: center;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        /* 3D Menu Styles (Baru) */
+        .chunky-3d-box {
+            width: 90px;
+            height: 90px;
+            border-radius: 28px;
+            border: 4px solid rgba(255, 255, 255, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            box-shadow: 
+                inset 0 8px 12px rgba(255,255,255,0.8), /* Cahaya atas */
+                inset 0 -8px 12px rgba(0,0,0,0.15), /* Gelap bawah */
+                0 8px 0 rgba(0,0,0,0.15), /* Ketebalan 3D */
+                0 15px 20px rgba(0,0,0,0.3); /* Bayangan jatuh */
+        }
+        
+        /* Efek kilauan kaca/plastik di atas box 3D */
+        .chunky-3d-box::after {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 10%;
+            width: 80%;
+            height: 35%;
+            background: linear-gradient(rgba(255,255,255,0.9), rgba(255,255,255,0));
+            border-radius: 20px 20px 50px 50px;
+            pointer-events: none;
+        }
+
+        /* Style Baru: Bangunan Terkunci 3D */
+        .locked-box {
+            background-color: #cbd5e1 !important; /* Warna Abu-abu/Batu */
+            box-shadow: 
+                inset 0 8px 12px rgba(255,255,255,0.6), 
+                inset 0 -8px 12px rgba(0,0,0,0.1), 
+                0 8px 0 rgba(0,0,0,0.1), 
+                0 15px 20px rgba(0,0,0,0.2) !important;
+        }
+        .locked-label {
+            background: #f1f5f9 !important;
+            color: #94a3b8 !important;
+            border-color: #e2e8f0 !important;
+            box-shadow: 0 6px 0 #cbd5e1, 0 10px 15px rgba(0,0,0,0.1) !important;
+        }
+        .locked-icon {
+            filter: grayscale(100%) opacity(40%) drop-shadow(0 2px 2px rgba(0,0,0,0.1)) !important;
+        }
+
+        .building-label { 
+            background: white; 
+            padding: 6px 16px; 
+            border-radius: 25px; 
+            font-weight: 900; 
+            font-size: 0.95rem; 
+            color: #4B5563; 
+            border: 3px solid white; 
+            box-shadow: 0 6px 0 #d1d5db, 0 10px 15px rgba(0,0,0,0.15); 
+            margin-top: 15px; 
+            white-space: nowrap; 
+            text-shadow: none; 
+        }
+
+        /* Animations */
+        @keyframes float { 0% { transform: translateY(0); } 50% { transform: translateY(-15px); } 100% { transform: translateY(0); } }
+        .animate-float { animation: float 4s ease-in-out infinite; }
+        
+        @keyframes bounce-in { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+        .animate-bounce-in { animation: bounce-in 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        /* Interaksi Menarik Baru */
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg) scale(1.05); }
+            50% { transform: rotate(5deg) scale(1.05); }
+            75% { transform: rotate(-5deg) scale(1.05); }
+        }
+        .hover-wiggle:hover { animation: wiggle 0.5s ease-in-out; z-index: 10; }
+        
+        @keyframes building-idle {
+            0%, 100% { transform: translateY(0) rotateZ(45deg) rotateX(-60deg); filter: drop-shadow(0 5px 5px rgba(0,0,0,0.2)); }
+            50% { transform: translateY(-12px) rotateZ(45deg) rotateX(-60deg); filter: drop-shadow(0 20px 15px rgba(255,215,0,0.3)); }
+        }
+        .building-active .building-content { animation: building-idle 3s infinite ease-in-out; }
+
+        /* Teks Judul 3D Halaman Utama */
+        .title-3d {
+            color: #FFD1DC;
+            text-shadow: 
+                -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 2px 2px 0 #fff,
+                0 8px 0 #AEC6CF, 
+                0 15px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Efek klik bintang */
+        .click-star {
+            position: fixed;
+            pointer-events: none;
+            font-size: 2rem;
+            animation: star-fade 0.6s ease-out forwards;
+            z-index: 99999;
+        }
+        @keyframes star-fade {
+            0% { transform: translate(-50%, -50%) scale(0.5) rotate(0deg); opacity: 1; }
+            100% { transform: translate(-50%, -150%) scale(1.2) rotate(180deg); opacity: 0; }
+        }
+
+        /* Game specific */
+        .game-card { transition: transform 0.2s; cursor: pointer; }
+        .game-card:hover { transform: scale(1.05) rotate(2deg); }
+        .game-card:active { transform: scale(0.95); }
+
+        #confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+
+        /* Hide scrollbar */
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Audio Elements -->
+    <audio id="bgm" loop>
+        <!-- A base64 tiny silent audio as placeholder. In real app, put actual mp3 here -->
+        <source src="data:audio/mp3;base64,//NExAAAAANIAAAAAExBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//NExAAAAANIAAAAAExBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq" type="audio/mpeg">
+    </audio>
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- UI Overlay (Always visible during gameplay/map) -->
+    <div id="ui-overlay" class="fixed top-0 left-0 w-full p-4 flex justify-between items-start z-50 hidden pointer-events-none">
+        <div class="flex gap-2 pointer-events-auto">
+            <button id="btn-back" class="btn-kid w-12 h-12 flex items-center justify-center text-xl text-gray-600 bg-white transition-all" onclick="app.goHome()">
+                <i class="fas fa-arrow-left" id="btn-back-icon"></i>
+            </button>
+            <button id="btn-dashboard" class="btn-kid w-12 h-12 flex items-center justify-center text-xl text-pastel-purple bg-white" onclick="app.showDashboard()">
+                <i class="fas fa-chart-pie"></i>
+            </button>
+        </div>
+        <div class="flex gap-4 pointer-events-auto">
+            <div class="glass px-4 py-2 flex items-center gap-2 font-bold text-xl">
+                <i class="fas fa-star text-yellow-400"></i>
+                <span id="ui-stars">0</span>
+            </div>
+            <button id="btn-audio" class="btn-kid w-12 h-12 flex items-center justify-center text-xl text-gray-600 bg-white" onclick="app.toggleAudio()">
+                <i class="fas fa-volume-up"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Screen: Welcome & Character Select -->
+    <div id="screen-welcome" class="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-[#AEC6CF] via-[#FFD1DC] to-[#FDFD96] z-40 transition-opacity duration-500 overflow-hidden">
+        
+        <!-- Animated Background Decorations (Halaman Utama) -->
+        <div class="absolute inset-0 pointer-events-none z-0">
+            <div class="absolute top-10 left-[10%] text-7xl animate-float" style="animation-duration: 6s;">☁️</div>
+            <div class="absolute top-24 right-[15%] text-8xl animate-float" style="animation-duration: 8s;">🎈</div>
+            <div class="absolute bottom-20 left-[15%] text-7xl animate-float" style="animation-duration: 7s;">🪁</div>
+            <div class="absolute bottom-32 right-[10%] text-7xl animate-float" style="animation-duration: 5s;">✨</div>
+            <div class="absolute top-[30%] left-[25%] text-5xl animate-pulse">🌟</div>
+            <div class="absolute top-[25%] right-[30%] text-6xl animate-pulse">⭐</div>
+        </div>
+
+        <div class="glass p-8 md:p-12 flex flex-col items-center max-w-3xl w-[95%] text-center animate-bounce-in z-10 border-4 border-white bg-white/50 shadow-2xl">
+            
+            <!-- Mascot & Title -->
+            <div class="relative w-full flex justify-center items-center mb-4 mt-4">
+                <div class="text-6xl md:text-7xl animate-float absolute -left-4 md:left-4 z-20 hover-wiggle cursor-pointer">🦉</div>
+                <h1 class="text-5xl md:text-7xl font-black tracking-wide relative z-10 title-3d">
+                    Kota Edukasi
+                </h1>
+                <div class="text-6xl md:text-7xl animate-float absolute -right-4 md:right-4 z-20 hover-wiggle cursor-pointer" style="animation-delay: 1s">🤖</div>
+            </div>
+            
+            <p class="text-xl md:text-2xl font-bold text-gray-600 mb-10 bg-white/80 px-8 py-2 rounded-full shadow-sm border-2 border-white">Smart Learning Adventure</p>
+            
+            <h2 class="text-3xl font-black mb-8 text-pastel-orange drop-shadow-sm">Pilih Karaktermu!</h2>
+            
+            <div class="flex gap-6 md:gap-10 mb-6">
+                <!-- Character Boy -->
+                <div class="flex flex-col items-center gap-4 cursor-pointer group" onclick="app.selectCharacter('boy')">
+                    <div class="w-32 h-32 md:w-40 md:h-40 rounded-[2.5rem] bg-pastel-blue flex items-center justify-center text-7xl md:text-8xl shadow-[0_10px_0_#89A9B9,0_15px_20px_rgba(0,0,0,0.3)] border-4 border-white relative overflow-hidden transition-all duration-300 transform group-hover:-translate-y-4 group-hover:scale-110">
+                        <!-- Pantulan Kaca 3D -->
+                        <div class="absolute inset-0 bg-gradient-to-b from-white/50 to-transparent h-1/2 rounded-t-[2rem]"></div>
+                        <span class="relative z-10">👦</span>
+                    </div>
+                    <span class="font-black text-xl md:text-2xl text-gray-600 bg-white px-6 py-2 rounded-full shadow-[0_5px_0_#d1d5db] border-2 border-transparent transition-all group-hover:bg-pastel-blue group-hover:text-white group-hover:border-white">Jagoan</span>
+                </div>
+                
+                <!-- Character Girl -->
+                <div class="flex flex-col items-center gap-4 cursor-pointer group" onclick="app.selectCharacter('girl')">
+                    <div class="w-32 h-32 md:w-40 md:h-40 rounded-[2.5rem] bg-pastel-pink flex items-center justify-center text-7xl md:text-8xl shadow-[0_10px_0_#D9A9B6,0_15px_20px_rgba(0,0,0,0.3)] border-4 border-white relative overflow-hidden transition-all duration-300 transform group-hover:-translate-y-4 group-hover:scale-110">
+                        <!-- Pantulan Kaca 3D -->
+                        <div class="absolute inset-0 bg-gradient-to-b from-white/50 to-transparent h-1/2 rounded-t-[2rem]"></div>
+                        <span class="relative z-10">👧</span>
+                    </div>
+                    <span class="font-black text-xl md:text-2xl text-gray-600 bg-white px-6 py-2 rounded-full shadow-[0_5px_0_#d1d5db] border-2 border-transparent transition-all group-hover:bg-pastel-pink group-hover:text-white group-hover:border-white">Putri</span>
+                </div>
+            </div>
+            
+            <div class="mt-8 animate-bounce">
+                <p class="text-sm font-bold text-gray-500 bg-white/90 px-6 py-3 rounded-full shadow-sm border border-gray-100">
+                    <i class="fas fa-volume-up text-pastel-purple text-lg mr-2"></i> Nyalakan suaranya ya!
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen: City Map (Isometric) -->
+    <div id="screen-map" class="absolute inset-0 hidden z-10 overflow-auto sm:overflow-hidden touch-pan-x touch-pan-y">
+        
+        <!-- Sky Decorations (Tema Galaksi: Planet, Bintang, Asteroid) -->
+        <div class="absolute inset-0 pointer-events-none z-0 overflow-hidden bg-gradient-to-b from-[#0b001a] via-[#1a0b2e] to-[#2b1055]">
+            <!-- Taburan Bintang Kecil -->
+            <div class="absolute w-1 h-1 bg-white rounded-full top-[10%] left-[20%] animate-pulse shadow-[0_0_8px_white]"></div>
+            <div class="absolute w-2 h-2 bg-yellow-200 rounded-full top-[40%] right-[40%] animate-pulse shadow-[0_0_12px_yellow]"></div>
+            <div class="absolute w-1 h-1 bg-cyan-200 rounded-full bottom-[15%] left-[60%] animate-pulse shadow-[0_0_10px_cyan]"></div>
+            <div class="absolute w-1.5 h-1.5 bg-pink-200 rounded-full top-[20%] right-[15%] animate-pulse shadow-[0_0_10px_pink]"></div>
+            <div class="absolute w-2 h-2 bg-white rounded-full bottom-[30%] left-[10%] animate-pulse shadow-[0_0_15px_white]"></div>
+            
+            <!-- Elemen Luar Angkasa -->
+            <div class="absolute top-10 left-10 text-6xl opacity-80 animate-pulse">⭐</div>
+            <div class="absolute top-32 right-20 text-[7rem] opacity-90 animate-float" style="animation-duration: 8s;">🪐</div>
+            <div class="absolute bottom-40 left-[15%] text-6xl opacity-70 animate-float" style="animation-duration: 7s;">☄️</div>
+            <div class="absolute top-[15%] left-[40%] text-[6rem] opacity-100 animate-float" style="animation-duration: 9s;">🌙</div>
+            <div class="absolute bottom-[25%] right-[25%] text-5xl opacity-90 animate-pulse">✨</div>
+            <div class="absolute top-[50%] left-20 text-6xl opacity-80 animate-float" style="animation-duration: 5s;">🚀</div>
+            <div class="absolute bottom-10 right-10 text-7xl opacity-60 animate-float" style="animation-duration: 6.5s;">🌍</div>
+        </div>
+
+        <div class="map-container relative z-10">
+            <div class="isometric-grid" id="city-grid">
+                <!-- Buildings will be injected here via JS -->
+            </div>
+        </div>
+        <!-- Mascot Helper -->
+        <div class="fixed bottom-4 left-4 flex items-end gap-4 animate-float pointer-events-none">
+            <div class="text-6xl filter drop-shadow-lg">🤖</div>
+            <div class="glass px-4 py-3 rounded-tr-3xl rounded-tl-3xl rounded-br-3xl mb-4 max-w-xs text-sm font-bold text-gray-700 shadow-xl pointer-events-auto" id="mascot-dialog">
+                Halo! Pilih bangunan untuk mulai bermain!
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen: Mini Game Container -->
+    <div id="screen-game" class="absolute inset-0 hidden z-20 bg-[#e8f5e9] bg-opacity-95 backdrop-blur-sm flex items-center justify-center p-4 overflow-hidden">
+        
+        <!-- Dekorasi Latar Taman Bunga -->
+        <div class="absolute inset-0 pointer-events-none z-0">
+            <div class="absolute top-10 left-10 text-6xl animate-pulse">🌸</div>
+            <div class="absolute bottom-20 left-10 text-7xl animate-float" style="animation-duration: 4s;">🌻</div>
+            <div class="absolute top-32 right-12 text-5xl hover-wiggle">🌼</div>
+            <div class="absolute bottom-16 right-16 text-6xl animate-float" style="animation-duration: 6s;">🌺</div>
+            <div class="absolute top-[40%] left-[8%] text-4xl animate-float" style="animation-duration: 5s;">🦋</div>
+            <div class="absolute bottom-[40%] right-[8%] text-5xl animate-float" style="animation-duration: 7s;">🦋</div>
+            <!-- Efek gradasi rumput di bagian bawah layar -->
+            <div class="absolute bottom-0 left-0 w-full h-40 bg-gradient-to-t from-[#B4F8C8]/60 to-transparent"></div>
+        </div>
+
+        <div class="glass w-full max-w-4xl h-[90vh] flex flex-col relative overflow-hidden shadow-2xl z-10 border-4 border-[#B4F8C8] bg-white/70">
+            <!-- Header -->
+            <div class="bg-[#B4F8C8] bg-opacity-80 p-4 border-b-4 border-white flex items-center justify-between">
+                <h2 id="game-title" class="text-2xl font-black text-green-800 uppercase tracking-wider drop-shadow-sm">Judul Game</h2>
+                <div class="text-4xl filter drop-shadow-md" id="game-icon">🎮</div>
+            </div>
+            
+            <!-- Game Area -->
+            <div id="game-area" class="flex-1 p-6 flex flex-col items-center justify-center relative bg-gradient-to-b from-transparent to-[#e8f5e9]/90">
+                <!-- Dynamic Content Goes Here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen: Parent Dashboard -->
+    <div id="screen-dashboard" class="absolute inset-0 hidden z-30 bg-white bg-opacity-95 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass w-full max-w-3xl h-[80vh] flex flex-col overflow-hidden shadow-2xl bg-white p-6 rounded-3xl">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-black text-gray-800">📊 Dashboard Orang Tua</h2>
+                <button class="btn-kid w-12 h-12 flex items-center justify-center text-xl" onclick="app.hideDashboard()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="overflow-y-auto pr-2 pb-10 flex-1">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Stats Card -->
+                    <div class="bg-pastel-blue bg-opacity-30 p-6 rounded-2xl border-2 border-pastel-blue">
+                        <h3 class="text-xl font-bold mb-4 text-gray-700">Statistik Belajar</h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-gray-600"><i class="fas fa-star text-yellow-400"></i> Total Bintang</span>
+                                <span id="dash-stars" class="text-2xl font-black text-gray-800">0</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-gray-600"><i class="fas fa-gamepad text-pastel-purple"></i> Game Dimainkan</span>
+                                <span id="dash-played" class="text-xl font-black text-gray-800">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Badges Card -->
+                    <div class="bg-pastel-yellow bg-opacity-30 p-6 rounded-2xl border-2 border-pastel-yellow">
+                        <h3 class="text-xl font-bold mb-4 text-gray-700">Badge & Penghargaan</h3>
+                        <div id="dash-badges" class="flex flex-wrap gap-3">
+                            <!-- Badges injected here -->
+                            <p class="text-gray-500 italic text-sm">Belum ada badge yang terbuka. Ayo main!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Bars -->
+                <div class="mt-8 bg-pastel-pink bg-opacity-20 p-6 rounded-2xl border-2 border-pastel-pink">
+                    <h3 class="text-xl font-bold mb-4 text-gray-700">Kemampuan Anak</h3>
+                    <div class="space-y-4" id="dash-skills">
+                        <!-- Progress injected here -->
+                    </div>
+                </div>
+                
+                <div class="mt-8 text-center">
+                    <button class="btn-kid danger px-6 py-3 font-bold text-lg" onclick="app.resetData()">Hapus Semua Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- 1. CORE SYSTEM & STATE ---
+        const GameState = {
+            data: {
+                character: null,
+                stars: 0,
+                gamesPlayed: 0,
+                skills: {
+                    angka: 0,
+                    huruf: 0,
+                    warna: 0,
+                    bentuk: 0
+                },
+                badges: []
+            },
+            
+            init() {
+                const saved = localStorage.getItem('kotaEdukasiData');
+                if (saved) {
+                    this.data = { ...this.data, ...JSON.parse(saved) };
+                }
+            },
+            
+            save() {
+                localStorage.setItem('kotaEdukasiData', JSON.stringify(this.data));
+                app.updateUI();
+            },
+            
+            addStars(amount) {
+                this.data.stars += amount;
+                this.save();
+            },
+
+            addSkillProgress(skill, amount) {
+                if (this.data.skills[skill] !== undefined) {
+                    this.data.skills[skill] = Math.min(100, this.data.skills[skill] + amount);
+                    this.data.gamesPlayed++;
+                    this.checkBadges(skill);
+                    this.save();
+                }
+            },
+
+            checkBadges(skill) {
+                const badgesMap = {
+                    angka: { id: 'ahli-angka', icon: '🔢', name: 'Ahli Angka', req: 50 },
+                    huruf: { id: 'ahli-huruf', icon: '🔤', name: 'Ahli Huruf', req: 50 },
+                    warna: { id: 'ahli-warna', icon: '🎨', name: 'Ahli Warna', req: 50 },
+                    bentuk: { id: 'ahli-bentuk', icon: '🔺', name: 'Ahli Bentuk', req: 50 }
+                };
+
+                const badge = badgesMap[skill];
+                if (badge && this.data.skills[skill] >= badge.req && !this.data.badges.find(b => b.id === badge.id)) {
+                    this.data.badges.push(badge);
+                    app.showNotification(`Badge Baru: ${badge.name}! ${badge.icon}`);
+                    AudioSys.play('yay');
+                }
+            }
+        };
+
+        // --- 2. AUDIO & TTS SYSTEM ---
+        const AudioSys = {
+            enabled: true,
+            synth: window.speechSynthesis,
+            voices: [],
+            
+            init() {
+                // Initialize voices
+                const loadVoices = () => {
+                    this.voices = this.synth.getVoices();
+                };
+                loadVoices();
+                if (speechSynthesis.onvoiceschanged !== undefined) {
+                    speechSynthesis.onvoiceschanged = loadVoices;
+                }
+            },
+            
+            speak(text) {
+                if (!this.enabled || !this.synth) return;
+                this.synth.cancel(); // Stop current speech
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'id-ID';
+                utterance.rate = 0.9; // Slightly slower for kids
+                utterance.pitch = 1.3; // Higher pitch, cute
+                
+                // Try to find Indonesian female voice
+                const idVoice = this.voices.find(v => v.lang === 'id-ID' && v.name.toLowerCase().includes('female'));
+                if (idVoice) utterance.voice = idVoice;
+                
+                this.synth.speak(utterance);
+            },
+            
+            // Simple synthesized sounds to avoid external assets
+            play(type) {
+                if (!this.enabled) return;
+                
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                
+                const ctx = new AudioContext();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                
+                const now = ctx.currentTime;
+                
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, now);
+                    osc.frequency.exponentialRampToValueAtTime(300, now + 0.1);
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                } else if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(400, now);
+                    osc.frequency.setValueAtTime(600, now + 0.1);
+                    osc.frequency.setValueAtTime(1000, now + 0.2);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.linearRampToValueAtTime(0, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.exponentialRampToValueAtTime(150, now + 0.3);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.linearRampToValueAtTime(0, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'yay') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.linearRampToValueAtTime(880, now + 0.3);
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.linearRampToValueAtTime(0, now + 0.5);
+                    osc.start(now);
+                    osc.stop(now + 0.5);
+                }
+            }
+        };
+
+        // --- 3. CONFETTI SYSTEM ---
+        const Confetti = {
+            canvas: null,
+            ctx: null,
+            particles: [],
+            animId: null,
+            
+            init() {
+                this.canvas = document.getElementById('confetti-canvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+            },
+            
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            },
+            
+            fire() {
+                this.particles = [];
+                const colors = ['#FFD1DC', '#AEC6CF', '#77DD77', '#FDFD96', '#C3B1E1', '#FFB347'];
+                
+                for (let i = 0; i < 100; i++) {
+                    this.particles.push({
+                        x: this.canvas.width / 2,
+                        y: this.canvas.height / 2 + 100,
+                        r: Math.random() * 6 + 4,
+                        dx: Math.random() * 20 - 10,
+                        dy: Math.random() * -20 - 5,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        tilt: Math.random() * 10,
+                        tiltAngle: 0,
+                        tiltAngleInc: (Math.random() * 0.07) + 0.05
+                    });
+                }
+                
+                if (!this.animId) this.loop();
+            },
+            
+            loop() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                let active = false;
+                
+                this.particles.forEach(p => {
+                    p.dy += 0.5; // gravity
+                    p.x += p.dx;
+                    p.y += p.dy;
+                    p.tiltAngle += p.tiltAngleInc;
+                    
+                    if (p.y < this.canvas.height) active = true;
+                    
+                    this.ctx.beginPath();
+                    this.ctx.lineWidth = p.r;
+                    this.ctx.strokeStyle = p.color;
+                    this.ctx.moveTo(p.x + p.tilt + p.r, p.y);
+                    this.ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r);
+                    this.ctx.stroke();
+                });
+                
+                if (active) {
+                    this.animId = requestAnimationFrame(() => this.loop());
+                } else {
+                    cancelAnimationFrame(this.animId);
+                    this.animId = null;
+                    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                }
+            }
+        };
+
+        // --- 4. MAP & BUILDINGS DATA ---
+        const MapData = [
+            { id: 'game-angka', name: 'Stasiun Angka', icon: '🚂', color: 'bg-pastel-blue', x: 200, y: 100, skill: 'angka' },
+            { id: 'game-huruf', name: 'Perpustakaan', icon: '🔤', color: 'bg-pastel-pink', x: 500, y: 150, skill: 'huruf', unlockReq: { skill: 'angka', score: 30, name: 'Stasiun Angka' } },
+            { id: 'game-warna', name: 'Taman Warna', icon: '🌈', color: 'bg-pastel-green', x: 150, y: 400, skill: 'warna', unlockReq: { skill: 'huruf', score: 30, name: 'Perpustakaan' } },
+            { id: 'game-bentuk', name: 'Museum Bentuk', icon: '🔺', color: 'bg-pastel-purple', x: 450, y: 450, skill: 'bentuk', unlockReq: { skill: 'warna', score: 30, name: 'Taman Warna' } },
+            { id: 'game-buah', name: 'Kebun Buah', icon: '🍎', color: 'bg-pastel-yellow', x: 300, y: 650, skill: 'soon', unlockReq: { skill: 'bentuk', score: 30, name: 'Museum Bentuk' } },
+            { id: 'game-hewan', name: 'Kebun Binatang', icon: '🦁', color: 'bg-pastel-orange', x: 650, y: 600, skill: 'soon', unlockReq: { skill: 'soon', score: 999, name: 'Kebun Buah' } }
+        ];
+
+        // --- 5. MINI GAMES ENGINE ---
+        const MiniGames = {
+            currentGame: null,
+            
+            start(buildingId) {
+                const area = document.getElementById('game-area');
+                area.innerHTML = ''; // Clear previous
+                
+                const gameMap = {
+                    'game-angka': this.playAngka,
+                    'game-huruf': this.playHuruf,
+                    'game-warna': this.playWarna,
+                    'game-bentuk': this.playBentuk
+                };
+                
+                if (gameMap[buildingId]) {
+                    gameMap[buildingId](area);
+                } else {
+                    this.playComingSoon(area);
+                }
+            },
+            
+            // Reusable UI Builder for games
+            buildQuestion(area, text, options, onSelect, columns = 2) {
+                area.innerHTML = `
+                    <div class="text-3xl md:text-4xl font-bold text-gray-700 mb-10 text-center bg-white bg-opacity-70 px-8 py-4 rounded-3xl shadow-sm border-2 border-dashed border-gray-300">
+                        ${text}
+                        <button onclick="AudioSys.speak('${text}')" class="ml-4 text-pastel-blue hover:text-blue-400 transition-colors">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-${columns} gap-6 w-full max-w-2xl px-4" id="options-container">
+                    </div>
+                `;
+                
+                const container = document.getElementById('options-container');
+                options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = `btn-kid hover-wiggle h-32 text-5xl font-black rounded-3xl ${opt.colorClass || 'text-gray-700 bg-white'}`;
+                    btn.innerHTML = opt.display;
+                    btn.onclick = () => {
+                        AudioSys.play('click');
+                        onSelect(opt.value, btn);
+                    };
+                    container.appendChild(btn);
+                });
+                
+                AudioSys.speak(text);
+            },
+            
+            successSequence(area, nextGameFn, skill) {
+                AudioSys.play('correct');
+                AudioSys.speak('Hebat! Kamu pintar sekali!');
+                Confetti.fire();
+                GameState.addStars(10);
+                GameState.addSkillProgress(skill, 10);
+                
+                // Show celebration overlay
+                const overlay = document.createElement('div');
+                overlay.className = 'absolute inset-0 flex items-center justify-center bg-white bg-opacity-80 z-10 animate-bounce-in flex-col';
+                overlay.innerHTML = `
+                    <div class="text-8xl mb-4">🌟</div>
+                    <h2 class="text-4xl font-black text-pastel-orange mb-8">+10 Bintang!</h2>
+                    <button class="btn-kid primary px-10 py-4 text-2xl font-bold" id="btn-next">Lanjut</button>
+                `;
+                area.appendChild(overlay);
+                
+                document.getElementById('btn-next').onclick = () => {
+                    AudioSys.play('click');
+                    nextGameFn(area);
+                };
+            },
+            
+            failSequence(btn) {
+                AudioSys.play('wrong');
+                AudioSys.speak('Oh oh, coba lagi ya.');
+                btn.classList.add('opacity-50', 'pointer-events-none', 'transform', 'scale-95');
+                btn.classList.remove('active');
+            },
+
+            // --- GAME 1: ANGKA ---
+            playAngka: (area) => {
+                const num1 = Math.floor(Math.random() * 5) + 1;
+                const num2 = Math.floor(Math.random() * 4) + 1;
+                const answer = num1 + num2;
+                const questionText = `Berapa ${num1} ditambah ${num2}?`;
+                
+                // Generate wrong options
+                let options = [{ display: answer, value: answer }];
+                while(options.length < 4) {
+                    let wrong = Math.floor(Math.random() * 9) + 2;
+                    if (!options.find(o => o.value === wrong)) {
+                        options.push({ display: wrong, value: wrong });
+                    }
+                }
+                options.sort(() => Math.random() - 0.5); // shuffle
+                
+                MiniGames.buildQuestion(area, questionText, options, (val, btn) => {
+                    if (val === answer) MiniGames.successSequence(area, MiniGames.playAngka, 'angka');
+                    else MiniGames.failSequence(btn);
+                }, 2);
+            },
+
+            // --- GAME 2: HURUF ---
+            playHuruf: (area) => {
+                const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+                const answer = letters[Math.floor(Math.random() * letters.length)];
+                const questionText = `Temukan huruf ${answer}`;
+                
+                let options = [{ display: answer, value: answer, colorClass: 'text-pastel-pink' }];
+                while(options.length < 3) {
+                    let wrong = letters[Math.floor(Math.random() * letters.length)];
+                    if (!options.find(o => o.value === wrong)) {
+                        const colors = ['text-pastel-blue', 'text-pastel-green', 'text-pastel-orange'];
+                        options.push({ display: wrong, value: wrong, colorClass: colors[options.length-1] });
+                    }
+                }
+                options.sort(() => Math.random() - 0.5);
+                
+                MiniGames.buildQuestion(area, questionText, options, (val, btn) => {
+                    if (val === answer) MiniGames.successSequence(area, MiniGames.playHuruf, 'huruf');
+                    else MiniGames.failSequence(btn);
+                }, 3);
+            },
+
+            // --- GAME 3: WARNA ---
+            playWarna: (area) => {
+                const colorMap = [
+                    { name: 'Merah', hex: '#FF6961' }, { name: 'Biru', hex: '#AEC6CF' },
+                    { name: 'Hijau', hex: '#77DD77' }, { name: 'Kuning', hex: '#FDFD96' }
+                ];
+                
+                const targetColor = colorMap[Math.floor(Math.random() * colorMap.length)];
+                const questionText = `Pilih balon warna ${targetColor.name}`;
+                
+                let options = [{ 
+                    display: `<div class="w-16 h-20 rounded-[50%_50%_50%_50%_/_60%_60%_40%_40%] mx-auto shadow-inner" style="background-color: ${targetColor.hex}"></div>`, 
+                    value: targetColor.name 
+                }];
+                
+                while(options.length < 3) {
+                    let wrong = colorMap[Math.floor(Math.random() * colorMap.length)];
+                    if (!options.find(o => o.value === wrong.name)) {
+                        options.push({ 
+                            display: `<div class="w-16 h-20 rounded-[50%_50%_50%_50%_/_60%_60%_40%_40%] mx-auto shadow-inner" style="background-color: ${wrong.hex}"></div>`, 
+                            value: wrong.name 
+                        });
+                    }
+                }
+                options.sort(() => Math.random() - 0.5);
+
+                MiniGames.buildQuestion(area, questionText, options, (val, btn) => {
+                    if (val === targetColor.name) MiniGames.successSequence(area, MiniGames.playWarna, 'warna');
+                    else MiniGames.failSequence(btn);
+                }, 3);
+            },
+
+            // --- GAME 4: BENTUK ---
+            playBentuk: (area) => {
+                const shapesMap = [
+                    { name: 'Lingkaran', css: 'w-20 h-20 bg-pastel-pink rounded-full mx-auto' },
+                    { name: 'Kotak', css: 'w-20 h-20 bg-pastel-blue mx-auto' },
+                    { name: 'Segitiga', css: 'w-0 h-0 border-l-[40px] border-l-transparent border-r-[40px] border-r-transparent border-b-[69.3px] border-b-pastel-green mx-auto' }
+                ];
+                
+                const targetShape = shapesMap[Math.floor(Math.random() * shapesMap.length)];
+                const questionText = `Yang mana bentuk ${targetShape.name}?`;
+                
+                let options = [{ display: `<div class="${targetShape.css}"></div>`, value: targetShape.name }];
+                while(options.length < 3) {
+                    let wrong = shapesMap[Math.floor(Math.random() * shapesMap.length)];
+                    if (!options.find(o => o.value === wrong.name)) {
+                        options.push({ display: `<div class="${wrong.css}"></div>`, value: wrong.name });
+                    }
+                }
+                options.sort(() => Math.random() - 0.5);
+
+                MiniGames.buildQuestion(area, questionText, options, (val, btn) => {
+                    if (val === targetShape.name) MiniGames.successSequence(area, MiniGames.playBentuk, 'bentuk');
+                    else MiniGames.failSequence(btn);
+                }, 3);
+            },
+
+            // --- PLACEHOLDER ---
+            playComingSoon: (area) => {
+                area.innerHTML = `
+                    <div class="text-center animate-bounce-in">
+                        <div class="text-8xl mb-6 animate-float">🚧</div>
+                        <h2 class="text-4xl font-black text-gray-700 mb-4">Segera Hadir!</h2>
+                        <p class="text-xl text-gray-500 mb-8">Game ini sedang dibangun oleh robot pekerja keras.</p>
+                        <button class="btn-kid primary px-8 py-3 text-xl font-bold" onclick="app.goHome()">Kembali ke Peta</button>
+                    </div>
+                `;
+                AudioSys.speak("Game ini akan segera hadir. Ayo main yang lain dulu!");
+            }
+        };
+
+        // --- 6. MAIN APP CONTROLLER ---
+        const app = {
+            init() {
+                GameState.init();
+                AudioSys.init();
+                Confetti.init();
+                this.updateUI();
+                
+                // Animasi Bintang saat klik global
+                document.addEventListener('pointerdown', (e) => {
+                    if(e.target.closest('button, .building-wrapper, .cursor-pointer')) {
+                        const star = document.createElement('div');
+                        star.className = 'click-star';
+                        star.innerText = ['✨','🌟','⭐'][Math.floor(Math.random()*3)];
+                        star.style.left = e.clientX + 'px';
+                        star.style.top = e.clientY + 'px';
+                        document.body.appendChild(star);
+                        setTimeout(() => star.remove(), 600);
+                    }
+                });
+
+                // Skip welcome if already have character (optional, but let's keep it for demo)
+                // if (GameState.data.character) this.showMap();
+                
+                this.renderMap();
+            },
+            
+            renderMap() {
+                const grid = document.getElementById('city-grid');
+                grid.innerHTML = ''; // Hapus isi peta yang lama
+                
+                // Render Bangunan Utama (Tanpa ornamen tambahan)
+                MapData.forEach(b => {
+                    // Cek apakah bangunan ini terkunci (syarat poin belum terpenuhi)
+                    const isLocked = b.unlockReq && (GameState.data.skills[b.unlockReq.skill] || 0) < b.unlockReq.score;
+                    
+                    const el = document.createElement('div');
+                    // Perbaikan: Selalu gunakan 'building-active hover-wiggle' agar tetap melayang dan 3D
+                    // Jangan gunakan filter grayscale pada pembungkus utama karena merusak perspektif 3D
+                    el.className = `building-wrapper building-active hover-wiggle`;
+                    el.style.left = b.x + 'px';
+                    el.style.top = b.y + 'px';
+                    
+                    // Tentukan style spesifik jika terkunci
+                    const boxClass = isLocked ? 'locked-box' : b.color;
+                    const labelClass = isLocked ? 'locked-label' : '';
+                    const iconClass = isLocked ? 'locked-icon' : '';
+                    
+                    el.innerHTML = `
+                        <div class="building-content relative">
+                            ${isLocked ? '<div class="absolute -top-12 text-5xl z-20 animate-bounce drop-shadow-xl">🔒</div>' : '<div class="absolute -top-8 text-4xl z-20 animate-pulse drop-shadow-md">✨</div>'}
+                            <div class="chunky-3d-box ${boxClass} transition-transform">
+                                <div class="text-5xl filter drop-shadow-md relative z-10 ${iconClass}">${b.icon}</div>
+                            </div>
+                            <div class="building-label transition-transform ${labelClass}">${b.name}</div>
+                        </div>
+                    `;
+                    
+                    el.onclick = () => {
+                        if (isLocked) {
+                            AudioSys.play('wrong');
+                            const currentScore = GameState.data.skills[b.unlockReq.skill] || 0;
+                            app.showNotification(`Kunci tertutup! Mainkan ${b.unlockReq.name} (Poin: ${currentScore}/${b.unlockReq.score}) dulu ya!`);
+                            AudioSys.speak(`Selesaikan ${b.unlockReq.name} dulu ya!`);
+                        } else {
+                            AudioSys.play('click');
+                            this.openGame(b);
+                        }
+                    };
+                    grid.appendChild(el);
+                });
+            },
+            
+            selectCharacter(char) {
+                AudioSys.play('click');
+                GameState.data.character = char;
+                GameState.save();
+                
+                const charName = char === 'boy' ? 'Jagoan' : 'Putri';
+                AudioSys.speak(`Halo ${charName}! Ayo bermain di Kota Edukasi.`);
+                
+                this.showMap();
+            },
+            
+            showWelcome() {
+                AudioSys.play('click');
+                document.getElementById('screen-map').classList.add('hidden');
+                document.getElementById('screen-game').classList.add('hidden');
+                document.getElementById('screen-dashboard').classList.add('hidden');
+                document.getElementById('ui-overlay').classList.add('hidden');
+                document.getElementById('screen-welcome').classList.remove('hidden');
+            },
+            
+            showMap() {
+                document.getElementById('screen-welcome').classList.add('hidden');
+                document.getElementById('screen-game').classList.add('hidden');
+                document.getElementById('screen-dashboard').classList.add('hidden');
+                
+                // Render ulang peta setiap kali kembali ke peta (untuk mengupdate status gembok)
+                this.renderMap();
+                
+                document.getElementById('screen-map').classList.remove('hidden');
+                document.getElementById('ui-overlay').classList.remove('hidden');
+                
+                // Update tombol untuk kembali ke pilihan karakter
+                const btnBack = document.getElementById('btn-back');
+                document.getElementById('btn-back-icon').className = 'fas fa-arrow-left';
+                btnBack.onclick = () => this.showWelcome();
+                btnBack.classList.remove('invisible');
+            },
+            
+            openGame(building) {
+                document.getElementById('screen-map').classList.add('hidden');
+                document.getElementById('screen-game').classList.remove('hidden');
+                
+                // Update tombol untuk kembali ke Peta
+                const btnBack = document.getElementById('btn-back');
+                document.getElementById('btn-back-icon').className = 'fas fa-home';
+                btnBack.onclick = () => this.goHome();
+                btnBack.classList.remove('invisible');
+                
+                document.getElementById('game-title').innerText = building.name;
+                document.getElementById('game-icon').innerText = building.icon;
+                
+                MiniGames.start(building.id);
+            },
+            
+            goHome() {
+                AudioSys.play('click');
+                this.showMap();
+            },
+            
+            updateUI() {
+                document.getElementById('ui-stars').innerText = GameState.data.stars;
+            },
+            
+            toggleAudio() {
+                AudioSys.enabled = !AudioSys.enabled;
+                const icon = document.querySelector('#btn-audio i');
+                if (AudioSys.enabled) {
+                    icon.className = 'fas fa-volume-up text-gray-600';
+                    AudioSys.play('click');
+                } else {
+                    icon.className = 'fas fa-volume-mute text-red-500';
+                }
+            },
+            
+            showNotification(text) {
+                const d = document.getElementById('mascot-dialog');
+                d.innerText = text;
+                d.parentElement.classList.add('animate-bounce');
+                setTimeout(() => d.parentElement.classList.remove('animate-bounce'), 2000);
+            },
+
+            // --- DASHBOARD FUNCTIONS ---
+            showDashboard() {
+                AudioSys.play('click');
+                const screen = document.getElementById('screen-dashboard');
+                screen.classList.remove('hidden');
+                
+                // Populate Stats
+                document.getElementById('dash-stars').innerText = GameState.data.stars;
+                document.getElementById('dash-played').innerText = GameState.data.gamesPlayed;
+                
+                // Populate Skills Progress
+                const skillsContainer = document.getElementById('dash-skills');
+                skillsContainer.innerHTML = '';
+                const labels = { angka: 'Angka', huruf: 'Huruf', warna: 'Warna', bentuk: 'Bentuk' };
+                const colors = { angka: 'bg-pastel-blue', huruf: 'bg-pastel-pink', warna: 'bg-pastel-green', bentuk: 'bg-pastel-purple' };
+                
+                for (let key in GameState.data.skills) {
+                    const percent = GameState.data.skills[key];
+                    skillsContainer.innerHTML += `
+                        <div>
+                            <div class="flex justify-between text-sm font-bold text-gray-600 mb-1">
+                                <span>${labels[key]}</span>
+                                <span>${percent}%</span>
+                            </div>
+                            <div class="w-full bg-white rounded-full h-4 border border-gray-200">
+                                <div class="${colors[key]} h-full rounded-full transition-all duration-1000" style="width: ${percent}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Populate Badges
+                const badgeContainer = document.getElementById('dash-badges');
+                if (GameState.data.badges.length > 0) {
+                    badgeContainer.innerHTML = '';
+                    GameState.data.badges.forEach(b => {
+                        badgeContainer.innerHTML += `
+                            <div class="bg-white px-3 py-2 rounded-xl flex items-center gap-2 border-2 border-pastel-yellow shadow-sm">
+                                <span class="text-2xl">${b.icon}</span>
+                                <span class="font-bold text-sm text-gray-700">${b.name}</span>
+                            </div>
+                        `;
+                    });
+                }
+            },
+            
+            hideDashboard() {
+                AudioSys.play('click');
+                document.getElementById('screen-dashboard').classList.add('hidden');
+            },
+
+            resetData() {
+                if(confirm("Apakah Anda yakin ingin mereset semua progress belajar anak?")) {
+                    localStorage.removeItem('kotaEdukasiData');
+                    location.reload();
+                }
+            }
+        };
+
+        // Initialize application when DOM is ready
+        window.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+
+    </script>
+</body>
+</html>
